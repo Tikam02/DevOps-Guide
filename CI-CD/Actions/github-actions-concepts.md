@@ -10,6 +10,38 @@ With GitHub Actions, you can build a full end-to-end continuous integration (CI)
 A workflow is a configurable automated process that consists of one or more jobs. In order to execute a workflow, the project must contain the corresponding YAML file that defines the workflow configuration. With these workflows, you can trigger a job whenever a code has been pushed to a certain branch or pull requests. Once the workflow is running, you can configure the workflow to perform any specific commands and save the artifacts, such as reports or generated files, whenever the job is complete. GitHub Actions will provide real-time logs as well as a status check to alert whether the workflow has passed or failed.
 
 
+## Runners
+A runner is the machine that executes a job. Every job names its runner with the `runs-on` key, so the jobs of one workflow can run on different machines. There are three kinds:
+
+- **GitHub-hosted runners**: virtual machines managed by GitHub, chosen with labels such as `ubuntu-latest`, `windows-latest` or `macos-latest`. Each job gets a new machine. There is nothing to maintain.
+- **Self-hosted runners**: your own machine with GitHub's runner application installed. Useful for special hardware or access to a private network, but you update and secure it yourself. Avoid them on public repositories, because a pull request from a fork could run its code on your machine.
+- **Managed third-party runners**: machines run by another company for GitHub Actions, for example [Blacksmith](https://www.blacksmith.sh/), [Depot](https://depot.dev/) or [Zipline](https://zipline.fast/). The workflow stays the same and only the `runs-on` label changes. They are mostly used for faster machines or a lower price.
+
+```yaml
+jobs:
+  lint:
+    # GitHub-hosted
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+    - run: ./lint.sh
+
+  integration-test:
+    # Self-hosted: a runner that has all of these labels
+    runs-on: [self-hosted, linux, x64]
+    steps:
+    - uses: actions/checkout@v4
+    - run: ./integration_test.sh
+
+  build:
+    # Third-party: the label comes from the provider
+    runs-on: zipline-8vcpu
+    steps:
+    - uses: actions/checkout@v4
+    - run: ./build.sh
+```
+
+
 ## Example
 ```yaml
 # Name of workflow
